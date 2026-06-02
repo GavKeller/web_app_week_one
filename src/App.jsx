@@ -1,17 +1,25 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import Header from "./components/Header";
-import TaskForm from "./components/TaskForm";
-import TaskList from "./components/TaskList";
+import Dashboard from "./pages/Dashboard";
+import ActiveTasks from "./pages/ActiveTasks";
+import CompletedTasks from "./pages/CompletedTasks";
+import About from "./pages/About";
 import "./App.css";
 
 function App() {
   const [tasks, setTasks] = useState([]);
 
-  function addTask(taskText) {
+  useEffect(() => {
+    console.log("Tasks updated:", tasks);
+  }, [tasks]);
+
+  function addTask(taskText, priority) {
     const newTask = {
       id: Date.now(),
       text: taskText,
       completed: false,
+      priority: priority,
     };
 
     setTasks([...tasks, newTask]);
@@ -31,25 +39,63 @@ function App() {
     );
   }
 
-  const completedTasks = tasks.filter((task) => task.completed).length;
+  function clearCompletedTasks() {
+    setTasks(tasks.filter((task) => !task.completed));
+  }
 
   return (
-    <div className="app">
-      <Header />
+    <BrowserRouter>
+      <div className="app">
+        <Header />
 
-      <TaskForm addTask={addTask} />
+        <nav className="nav">
+          <Link to="/">Dashboard</Link>
+          <Link to="/active">Active</Link>
+          <Link to="/completed">Completed</Link>
+          <Link to="/about">About</Link>
+        </nav>
 
-      <div className="counter">
-        <p>Total Tasks: {tasks.length}</p>
-        <p>Completed Tasks: {completedTasks}</p>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <Dashboard
+                tasks={tasks}
+                addTask={addTask}
+                deleteTask={deleteTask}
+                toggleComplete={toggleComplete}
+                clearCompletedTasks={clearCompletedTasks}
+              />
+            }
+          />
+
+          <Route
+            path="/active"
+            element={
+              <ActiveTasks
+                tasks={tasks}
+                deleteTask={deleteTask}
+                toggleComplete={toggleComplete}
+              />
+            }
+          />
+
+          <Route
+            path="/completed"
+            element={
+              <CompletedTasks
+                tasks={tasks}
+                deleteTask={deleteTask}
+                toggleComplete={toggleComplete}
+                clearCompletedTasks={clearCompletedTasks}
+              />
+            }
+          />
+
+          <Route path="/about" element={<About />} />
+        </Routes>
       </div>
-
-      <TaskList
-        tasks={tasks}
-        deleteTask={deleteTask}
-        toggleComplete={toggleComplete}
-      />
-    </div>
+    </BrowserRouter>
   );
 }
 

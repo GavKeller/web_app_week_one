@@ -1,7 +1,10 @@
 function TaskItem({ task, deleteTask, toggleComplete }) {
   return (
     <div className={`task-item ${task.completed ? "completed" : ""}`}>
-      <span onClick={() => toggleComplete(task.id)}>{task.text}</span>
+      <div className="task-info">
+        <span onClick={() => toggleComplete(task.id)}>{task.text}</span>
+        <p className="priority">{task.priority} Priority</p>
+      </div>
 
       <div className="task-buttons">
         <button onClick={() => toggleComplete(task.id)}>
